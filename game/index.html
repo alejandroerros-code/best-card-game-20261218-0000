@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfall Duels — a card duel of ember, tide, stone and gale</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="embers" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div id="stage">
+  <!-- ======================= header ======================= -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&#10022;</span>
+      <div>
+        <div class="brand-name">LANTERNFALL</div>
+        <div class="brand-sub">duels of the four lights</div>
+      </div>
+    </div>
+    <div id="round-pill">Round <b id="round-num">1</b> &middot; <span id="turn-label">Your turn</span></div>
+    <nav id="top-buttons">
+      <button id="btn-help" type="button" title="How to play (H)">? How to play</button>
+      <button id="btn-mute" type="button" title="Sound on/off (M)">&#9836; Sound</button>
+      <button id="btn-restart" type="button" title="New duel (R)">&#8635; New duel</button>
+    </nav>
+  </header>
+
+  <!-- ======================= enemy row ======================= -->
+  <section id="enemy-row">
+    <div class="keeper enemy" id="enemy-keeper">
+      <div class="portrait gloam" aria-hidden="true"><span class="portrait-glyph">&#9790;</span></div>
+      <div class="keeper-info">
+        <div class="keeper-name">The Gloam Keeper <span class="keeper-tag" id="enemy-diff">Keeper</span></div>
+        <div class="hp-bar"><div class="hp-fill enemy-fill" id="enemy-hp-fill"></div><span class="hp-text" id="enemy-hp-text">24 / 24</span></div>
+        <div class="keeper-stats">
+          <span class="stat shield-stat" id="enemy-shield">&#128737; 0 shield</span>
+          <span class="stat" id="enemy-energy">&#10022; 0 energy</span>
+          <span class="stat" id="enemy-deck">Deck 29</span>
+        </div>
+        <div id="intent" title="What the Keeper is gathering — read it and counter it">
+          <span class="intent-eye" aria-hidden="true">&#128065;</span> <span id="intent-text">The Keeper watches you…</span>
+        </div>
+      </div>
+    </div>
+    <div id="enemy-hand" aria-label="Opponent hand"></div>
+  </section>
+
+  <!-- ======================= arena ======================= -->
+  <section id="arena">
+    <div id="log" aria-live="polite"></div>
+    <div id="played-zone">
+      <div id="played-label">the table</div>
+      <div id="played-cards"></div>
+    </div>
+    <div id="banner" aria-live="assertive"></div>
+    <div id="combo-meter" title="Elements played this turn">
+      <div class="combo-title">this turn</div>
+      <div class="combo-pips">
+        <span class="pip ember" data-el="ember" title="Ember">&#9650;</span>
+        <span class="pip tide" data-el="tide" title="Tide">&#9660;</span>
+        <span class="pip stone" data-el="stone" title="Stone">&#9632;</span>
+        <span class="pip gale" data-el="gale" title="Gale">&#9679;</span>
+      </div>
+      <div class="combo-note" id="combo-note">repeat an element: <b>Resonance +2</b><br>play 3 kinds: <b>Spectrum</b></div>
+    </div>
+  </section>
+
+  <!-- ======================= player row ======================= -->
+  <section id="player-row">
+    <div class="keeper player" id="player-keeper">
+      <div class="portrait lantern" aria-hidden="true"><span class="portrait-glyph">&#9728;</span></div>
+      <div class="keeper-info">
+        <div class="keeper-name">You, Lantern Keeper</div>
+        <div class="hp-bar"><div class="hp-fill player-fill" id="player-hp-fill"></div><span class="hp-text" id="player-hp-text">24 / 24</span></div>
+        <div class="keeper-stats">
+          <span class="stat shield-stat" id="player-shield">&#128737; 0 shield</span>
+          <span class="stat" id="player-deck">Deck 29</span>
+        </div>
+        <div id="energy-row" title="Energy refills each round and grows">
+          <span class="energy-label">Energy</span><span id="energy-pips"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="hand-wrap">
+      <div id="hand" aria-label="Your hand"></div>
+      <div id="hand-hint">Click a glowing card to play it &middot; keys <b>1–7</b> play &middot; <b>E</b> ends turn</div>
+    </div>
+
+    <div id="turn-box">
+      <button id="btn-end" type="button">End turn <span class="key">E</span></button>
+      <div id="score-box">
+        <div>Damage dealt <b id="stat-damage">0</b></div>
+        <div>Resonances <b id="stat-resonance">0</b></div>
+        <div>Cards played <b id="stat-cards">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="floaters" aria-hidden="true"></div>
+  <div id="fly-layer" aria-hidden="true"></div>
+
+  <!-- ======================= title overlay ======================= -->
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <div class="title-lanterns" aria-hidden="true">
+        <span class="t-lantern ember">&#9650;</span><span class="t-lantern tide">&#9660;</span><span class="t-lantern stone">&#9632;</span><span class="t-lantern gale">&#9679;</span>
+      </div>
+      <h1>LANTERNFALL</h1>
+      <p class="title-tag">A duel of ember, tide, stone &amp; gale.<br>
+      Outshine the Gloam Keeper before your light goes out.</p>
+      <div class="title-rules">
+        <div><b class="c-ember">&#9650; Ember</b> burns the Keeper</div>
+        <div><b class="c-stone">&#9632; Stone</b> raises your shield</div>
+        <div><b class="c-tide">&#9660; Tide</b> mends your light</div>
+        <div><b class="c-gale">&#9679; Gale</b> draws &amp; strikes</div>
+      </div>
+      <p class="title-combo">Repeat an element in one turn for <b>Resonance +2</b> —<br>
+      play three different elements for a <b>Spectrum</b> blessing.<br>
+      Watch the Keeper's <b>intent</b> and counter it.</p>
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button type="button" class="diff-btn" data-diff="apprentice">Apprentice<small>gentle Keeper · 17 light</small></button>
+        <button type="button" class="diff-btn selected" data-diff="keeper">Keeper<small>a fair duel · 20 light</small></button>
+        <button type="button" class="diff-btn" data-diff="archon">Archon<small>merciless · 24 light</small></button>
+      </div>
+      <button id="btn-start" type="button">Light the lanterns — begin</button>
+      <p class="title-keys">Mouse or keys 1–7 to play cards · E end turn · H help · M mute</p>
+    </div>
+  </div>
+
+  <!-- ======================= help overlay ======================= -->
+  <div id="help-screen" class="overlay hidden">
+    <div class="help-card">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Goal:</b> bring the Gloam Keeper's light to 0 before yours fades. You both start with 20 light (Archon: 24).</li>
+        <li><b>Energy:</b> the &#10022; pips refill every round and grow from 3 to 6. A card's cost is its top-left gem.</li>
+        <li><b>Elements:</b> <span class="c-ember">&#9650; Ember</span> deals damage, <span class="c-stone">&#9632; Stone</span> grants shield (absorbs damage first, max 10, melts at your next turn), <span class="c-tide">&#9660; Tide</span> heals, <span class="c-gale">&#9679; Gale</span> strikes for half and draws a card.</li>
+        <li><b>Resonance:</b> the second (and later) card of the same element in one turn is <b>+2</b> stronger. Order matters — save the big Ember for second.</li>
+        <li><b>Spectrum:</b> play three <i>different</i> elements in one turn to heal 3 and draw a card.</li>
+        <li><b>Sigils:</b> six rare named cards (Phoenix Sigil, Moonwell, Mirror Mist…) bend the rules — read them before you spend.</li>
+        <li><b>Intent:</b> the eye under the Keeper tells you what it is gathering. Expecting Ember? Raise Stone first.</li>
+        <li><b>Hand:</b> you draw 2 each round, hold at most 7. Click a glowing card, or press 1–7. <b>E</b> ends your turn.</li>
+      </ol>
+      <button id="btn-help-close" type="button">Back to the duel</button>
+    </div>
+  </div>
+
+  <!-- ======================= end overlay ======================= -->
+  <div id="end-screen" class="overlay hidden">
+    <div class="end-card">
+      <div id="end-glyph" aria-hidden="true">&#9728;</div>
+      <h2 id="end-title">The lanterns blaze!</h2>
+      <p id="end-text">The Gloam Keeper's light gutters out.</p>
+      <div id="end-stats"></div>
+      <div class="end-buttons">
+        <button id="btn-rematch" type="button">Rematch</button>
+        <button id="btn-to-title" type="button">Change difficulty</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
